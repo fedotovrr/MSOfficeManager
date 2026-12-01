@@ -52,9 +52,14 @@ namespace MSOfficeManager.API
                 IntPtr hWnd = new IntPtr();
                 hWnd = FindWindow(null, "Публикация...");
                 if (hWnd == new IntPtr())
+                {
                     hWnd = FindWindow(null, "Publishing...");
+                }
+
                 if (hWnd != new IntPtr())
+                {
                     ShowWindow(hWnd, 6);
+                }
             }
         }
 

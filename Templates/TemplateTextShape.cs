@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Linq;
 
 namespace MSOfficeManager.Templates
 {
@@ -14,21 +13,22 @@ namespace MSOfficeManager.Templates
         public string Value;
 
         /// <summary>
-        /// Function identify by shape name - Функция идентификаци по имени
+        /// Function identify by shape name - Функция идентификации по имени блока
         /// </summary>
         public Func<string, bool> IdentifyByName { get; private set; }
 
         /// <summary>
-        /// Function identify by shape text content - Функция идентификаци по тексту
+        /// Function identify by shape text content - Функция идентификации по тексту
         /// </summary>
         public Func<string, bool> IdentifyByContent { get; private set; }
 
 
         /// <summary>
-        /// Шаблон заполнения текстового блока (надписи)
+        /// Template fill - Шаблон заполнения текстового блока (надписи)
         /// </summary>
         /// <param name="value">значение шаблона</param>
-        /// <param name="identify">функция идентификации</param>
+        /// <param name="identifyByContent">функция идентификации по содержимому блока</param>
+        /// <param name="identifyByName">функция идентификации по имени блока</param>
         public TemplateTextShape(string value, Func<string, bool> identifyByContent, Func<string, bool> identifyByName = null)
         {
             Value = value;
@@ -39,7 +39,6 @@ namespace MSOfficeManager.Templates
         /// <summary>
         /// Значение шаблона
         /// </summary>
-        /// <returns></returns>
         public virtual string GetValue()
         {
             return Value;

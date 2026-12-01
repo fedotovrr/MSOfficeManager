@@ -9,6 +9,7 @@ namespace MSOfficeManager.Templates
         {
             cells = cells.OrderBy(x => x.Column).ToArray();
             for (int i = 0; i < cells.Length; i++)
+            {
                 if (cells[i].Column > -1 && cells[i].LastMergeColumn > cells[i].Column)
                 {
                     Cell c = cells[i];
@@ -27,19 +28,31 @@ namespace MSOfficeManager.Templates
                             cells[j].Column = -1;
                         }
                         else
+                        {
                             break;
+                        }
                     }
                 }
+            }
+
             if (renum)
+            {
                 for (int i = 0; i < cells.Length; i++)
+                {
                     if (cells[i].Column > -1 && cells[i].LastMergeColumn > cells[i].Column)
                     {
                         int mc = cells[i].LastMergeColumn;
                         int l = mc - cells[i].Column;
                         for (int j = i + 1; j < cells.Length; j++)
+                        {
                             if (cells[j].Column > mc)
+                            {
                                 cells[j].Column -= l;
+                            }
+                        }
                     }
+                }
+            }
         }
 
         public static char[] GetControls()
@@ -53,13 +66,13 @@ namespace MSOfficeManager.Templates
         /// <summary>
         /// Получить число из строки игнорируя символы кроме цифр
         /// </summary>
-        /// <param name="input"></param>
-        /// <param name="IsNegative"></param>
-        /// <returns></returns>
         public static double GetDoubleInString(this string input, bool IsNegative)
         {
             if (String.IsNullOrEmpty(input))
+            {
                 return 0;
+            }
+
             string ns = "";
             int si = 0;
             if (IsNegative && input[0] == '-')
@@ -68,17 +81,29 @@ namespace MSOfficeManager.Templates
                 si++;
             }
             for (int i = si; i < input.Length; i++)
+            {
                 if (Char.IsDigit(input[i]))
+                {
                     ns += input[i];
+                }
                 else if ((input[i] == ',' || input[i] == '.') && !ns.Contains(','))
+                {
                     ns += ',';
+                }
+            }
 
             double res = 0;
             if (Double.TryParse(ns, out res))
+            {
                 return res;
+            }
+
             ns = ns.Replace(',', '.');
             if (Double.TryParse(ns, out res))
+            {
                 return res;
+            }
+
             return 0;
         }
     }

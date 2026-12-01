@@ -1,5 +1,4 @@
 ﻿using DocumentFormat.OpenXml;
-using DocumentFormat.OpenXml.Drawing.Spreadsheet;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using System;
@@ -14,27 +13,32 @@ namespace MSOfficeManager.OpenXml
     /// </summary>
     public class ExcelDoc : IDisposable
     {
-        private SpreadsheetDocument SpreadSheet;
-        private List<ExcelSheet> Sheets = new List<ExcelSheet>();
+        private SpreadsheetDocument _spreadSheet;
+        private WorkbookPart _workbookPart;
+        private readonly List<ExcelSheet> _sheets = new List<ExcelSheet>();
 
         public double DefaultFontSize
         {
-            get
-            {
-                if (SpreadSheet.WorkbookPart.WorkbookStylesPart == null || SpreadSheet.WorkbookPart.WorkbookStylesPart.Stylesheet.Fonts.Descendants<Font>().Count() == 0) return 0;
-                return SpreadSheet.WorkbookPart.WorkbookStylesPart.Stylesheet.Fonts.Descendants<Font>().First().FontSize.Val;
-            }
+            get => _workbookPart.WorkbookStylesPart?.Stylesheet?.Fonts?.Descendants<Font>().FirstOrDefault()?.FontSize?.Val ?? 0;
             set
             {
-                if (SpreadSheet.WorkbookPart.WorkbookStylesPart == null) return;
-                SpreadSheet.WorkbookPart.WorkbookStylesPart.Stylesheet.Fonts.Descendants<Font>().First().FontSize.Val = value;
+                if (_workbookPart.WorkbookStylesPart?.Stylesheet?.Fonts?.Descendants<Font>().FirstOrDefault()?.FontSize is FontSize size)
+                {
+                    size.Val = value;
+                }
             }
         }
 
         
         public ExcelDoc(string path, bool overwrite)
         {
-            if (Path.GetExtension(path).ToLower() != ".xlsx" && Path.GetExtension(path).ToLower() != ".xlsm") throw new Exception("Поддерживается только форматы .xlsx .xlsm");
+            if (Path.GetExtension(path) is not string ext ||
+                (!string.Equals(ext, ".xlsx", StringComparison.OrdinalIgnoreCase) &&
+                 !string.Equals(ext, ".xlsm", StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new Exception("Only .xlsx and .xlsm formats are supported");
+            }
+
             bool ex = File.Exists(path);
             if (ex && overwrite)
             {
@@ -43,15 +47,20 @@ namespace MSOfficeManager.OpenXml
             }
             if (ex)
             {
-                SpreadSheet = SpreadsheetDocument.Open(path, true);
+                _spreadSheet = SpreadsheetDocument.Open(path, true);
                 RefreshStyles();
-                foreach (WorksheetPart sheet in SpreadSheet.WorkbookPart.WorksheetParts)
-                    Sheets.Add(new ExcelSheet(SpreadSheet, sheet));
+                if (_spreadSheet.WorkbookPart != null)
+                {
+                    foreach (WorksheetPart sheet in _spreadSheet.WorkbookPart.WorksheetParts)
+                    {
+                        _sheets.Add(new ExcelSheet(_spreadSheet, sheet));
+                    }
+                }
             }
             else
             {
-                SpreadSheet = SpreadsheetDocument.Create(path, SpreadsheetDocumentType.Workbook);
-                WorkbookPart wbpart = SpreadSheet.AddWorkbookPart();
+                _spreadSheet = SpreadsheetDocument.Create(path, SpreadsheetDocumentType.Workbook);
+                WorkbookPart wbpart = _spreadSheet.AddWorkbookPart();
                 wbpart.Workbook = new Workbook();
                 RefreshStyles();
             }
@@ -61,15 +70,20 @@ namespace MSOfficeManager.OpenXml
         {
             if (stream.Length > 0)
             {
-                SpreadSheet = SpreadsheetDocument.Open(stream, true);
+                _spreadSheet = SpreadsheetDocument.Open(stream, true);
                 RefreshStyles();
-                foreach (WorksheetPart sheet in SpreadSheet.WorkbookPart.WorksheetParts)
-                    Sheets.Add(new ExcelSheet(SpreadSheet, sheet));
+                if (_spreadSheet.WorkbookPart != null)
+                {
+                    foreach (WorksheetPart sheet in _spreadSheet.WorkbookPart.WorksheetParts)
+                    {
+                        _sheets.Add(new ExcelSheet(_spreadSheet, sheet));
+                    }
+                }
             }
             else
             {
-                SpreadSheet = SpreadsheetDocument.Create(stream, SpreadsheetDocumentType.Workbook);
-                WorkbookPart wbpart = SpreadSheet.AddWorkbookPart();
+                _spreadSheet = SpreadsheetDocument.Create(stream, SpreadsheetDocumentType.Workbook);
+                WorkbookPart wbpart = _spreadSheet.AddWorkbookPart();
                 wbpart.Workbook = new Workbook();
                 RefreshStyles();
             }
@@ -77,46 +91,67 @@ namespace MSOfficeManager.OpenXml
 
         public ExcelSheet AddSheet(string name)
         {
-            ExcelSheet r = new ExcelSheet(SpreadSheet, name);
-            Sheets.Add(r);
+            ExcelSheet r = new ExcelSheet(_spreadSheet, name);
+            _sheets.Add(r);
             return r;
         }
 
         public void SetAllFontSize(double value)
         {
-            if (SpreadSheet.WorkbookPart.WorkbookStylesPart == null) return;
-            Font[] f = SpreadSheet.WorkbookPart.WorkbookStylesPart.Stylesheet.Fonts.Descendants<Font>().ToArray();
-            for (int i = 1; i < f.Length; i++)
-                f[i].FontSize.Val = value;
+            if (_spreadSheet.WorkbookPart?.WorkbookStylesPart?.Stylesheet?.Fonts?.Descendants<Font>().ToArray() is Font[] f)
+            {
+                for (int i = 1; i < f.Length; i++)
+                {
+                    if (f[i].FontSize is FontSize size)
+                    {
+                        size.Val = value;
+                    }
+                }
+            }
         }
 
         public void AddDefine(string n, string v)
         {
-            DefinedName definedName = new DefinedName() { Name = n, Text = v };
-            if (SpreadSheet.WorkbookPart.Workbook.DefinedNames == null)
-                SpreadSheet.WorkbookPart.Workbook.Append(new DefinedNames());
-            SpreadSheet.WorkbookPart.Workbook.DefinedNames.Append(definedName);
+            if (_spreadSheet.WorkbookPart?.Workbook is Workbook wb)
+            {
+                if (wb.DefinedNames == null)
+                {
+                    wb.Append(new DefinedNames());
+                }
+
+                wb.DefinedNames?.Append(new DefinedName() { Name = n, Text = v });
+            }
         }
 
         public void SetPrecision(bool isFull)
         {
-            if (SpreadSheet.WorkbookPart.Workbook.CalculationProperties == null)
-                SpreadSheet.WorkbookPart.Workbook.CalculationProperties = new CalculationProperties();
-            SpreadSheet.WorkbookPart.Workbook.CalculationProperties.FullPrecision = isFull;
+            if (_spreadSheet.WorkbookPart?.Workbook is Workbook wb)
+            {
+                if (wb.CalculationProperties == null)
+                {
+                    wb.CalculationProperties = new CalculationProperties();
+                }
+
+                wb.CalculationProperties.FullPrecision = isFull;
+            }
         }
 
         public void Save()
         {
-            SpreadSheet.Save();
-            SpreadSheet.Dispose();
+            _spreadSheet.Save();
+            _spreadSheet.Dispose();
         }
 
         public void Close()
         {
-            SpreadSheet = null;
-            for (int i = 0; i < Sheets.Count; i++)
-                Sheets[i].Dispose();
-            Sheets.Clear();
+            _spreadSheet = null;
+            _workbookPart = null;
+            for (int i = 0; i < _sheets.Count; i++)
+            {
+                _sheets[i].Dispose();
+            }
+
+            _sheets.Clear();
         }
 
         public void Dispose()
@@ -127,9 +162,14 @@ namespace MSOfficeManager.OpenXml
 
         private void RefreshStyles()
         {
-            WorkbookStylesPart stylesPart = SpreadSheet.WorkbookPart.WorkbookStylesPart == null ? SpreadSheet.WorkbookPart.AddNewPart<WorkbookStylesPart>() : SpreadSheet.WorkbookPart.WorkbookStylesPart;
-            if (stylesPart.Stylesheet == null || stylesPart.Stylesheet.CellFormats == null || stylesPart.Stylesheet.CellFormats.Count() < 10)
-                stylesPart.Stylesheet = GenerateStyleSheet();
+            if (_spreadSheet.WorkbookPart is WorkbookPart wbpart)
+            {
+                WorkbookStylesPart stylesPart = wbpart.WorkbookStylesPart ?? wbpart.AddNewPart<WorkbookStylesPart>();
+                if (stylesPart.Stylesheet == null || stylesPart.Stylesheet.CellFormats == null || stylesPart.Stylesheet.CellFormats.Count() < 10)
+                {
+                    stylesPart.Stylesheet = GenerateStyleSheet();
+                }
+            }
         }
 
         private static Stylesheet GenerateStyleSheet()
@@ -217,55 +257,6 @@ namespace MSOfficeManager.OpenXml
                 // Index 15 - date dd.MMM.yy normal border center nowrap
                 new CellFormat() { FontId = 1, FillId = 0, BorderId = 1, NumberFormatId = 15, ApplyFont = true, ApplyNumberFormat = true, Alignment = new Alignment() { Horizontal = HorizontalAlignmentValues.Center, Vertical = VerticalAlignmentValues.Center, WrapText = false } })
             );
-        }
-
-
-
-
-
-        private static void testShape()
-        {
-            SpreadsheetDocument SpreadSheet = SpreadsheetDocument.Open(@"C:\Users\Федотов РР\Desktop\test.xlsx", true);
-
-            WorksheetPart worksheetPart = SpreadSheet.WorkbookPart.WorksheetParts.First();
-            OpenXmlElement[] childs = worksheetPart.DrawingsPart.WorksheetDrawing.ChildElements.ToArray();
-
-            Shape s = childs.First().Descendants<Shape>().First();
-            OpenXmlElement[] sp = s.Descendants<ShapeProperties>().First().ChildElements.ToArray();
-            OpenXmlElement[] ss = s.Descendants<ShapeStyle>().First().ChildElements.ToArray();
-            OpenXmlElement[] stb = s.Descendants<TextBody>().First().ChildElements.ToArray();
-            //WordManager.AddShape(sp, ss, stb);
-
-            SpreadSheet.Dispose();
-            return;
-
-            ExcelDoc d2 = new ExcelDoc(@"C:\Users\Федотов РР\Desktop\test2.xlsx", true);
-            d2.AddSheet("test").CreateColumns(new double[] { 9.140625, 5, 4, 3 });
-            WorksheetPart wsp = d2.SpreadSheet.WorkbookPart.WorksheetParts.First();
-            if (wsp.DrawingsPart == null)
-            {
-                wsp.AddNewPart<DrawingsPart>("rId1");
-                wsp.Worksheet.AppendChild(new Drawing() { Id = "rId1" });
-                wsp.DrawingsPart.WorksheetDrawing = new WorksheetDrawing();
-                for (int i = 0; i < childs.Length; i++)
-                {
-                    if (childs[i] is TwoCellAnchor)
-                    {
-                        TwoCellAnchor na = childs[i].Clone() as TwoCellAnchor;
-                        na.FromMarker.ColumnId.Text = "1";
-                        na.FromMarker.RowId.Text = "1";
-                        na.FromMarker.ColumnOffset.Text = ((int)(2.5 * 66691.28)).ToString();
-                        na.FromMarker.RowOffset.Text = ((int)(7.5 * 12700)).ToString();
-                        na.ToMarker.ColumnId.Text = "4";
-                        na.ToMarker.RowId.Text = "4";
-                        na.ToMarker.ColumnOffset.Text = "0";
-                        na.ToMarker.RowOffset.Text = "0";
-                        wsp.DrawingsPart.WorksheetDrawing.AppendChild(na);
-                    }
-                }
-            }
-            d2.Save();
-            d2.Close();
         }
     }
 }

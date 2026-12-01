@@ -1,31 +1,29 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Collections.Generic;
 
 namespace MSOfficeManager.Templates
 {
     /// <summary>
-    /// Шаблон заполнения документа
+    /// Template document - Шаблон заполнения документа
     /// </summary>
     public class TemplateData
     {
         /// <summary>
-        /// Таблицы
+        /// Tables - Таблицы
         /// </summary>
         public IEnumerable<TemplateTable> Tables;
 
         /// <summary>
-        /// Текстовые блоки (надписи) документа
+        /// Text shapes - Текстовые блоки (надписи) документа
         /// </summary>
         public IEnumerable<TemplateTextShape> TextShapes;
 
         /// <summary>
-        /// Текстовые блоки (надписи) верхних колонтитулов
+        /// Header text shapes - Текстовые блоки (надписи) верхних колонтитулов
         /// </summary>
         public IEnumerable<TemplateTextShape> HeaderTextShape;
 
         /// <summary>
-        /// Текстовые блоки (надписи) нижних колонтитулов
+        /// Footer text shapes -Текстовые блоки (надписи) нижних колонтитулов
         /// </summary>
         public IEnumerable<TemplateTextShape> FooterTextShapes;
     }

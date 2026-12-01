@@ -3,7 +3,6 @@ using MSOfficeManager.Templates;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Runtime.ExceptionServices;
 using static MSOfficeManager.Templates.Static;
 
@@ -27,10 +26,6 @@ namespace MSOfficeManager.API
         /// Document
         /// - Документ
         /// </summary>
-        /// <param name="path"></param>
-        /// <param name="app"></param>
-        /// <param name="doc"></param>
-        /// <param name="isReadOnly"></param>
         internal ExcelDoc(string path, ExcelApp app, Workbook doc, bool isReadOnly) : base(path, app, doc, isReadOnly)
         {
 
@@ -49,36 +44,60 @@ namespace MSOfficeManager.API
             if (WorksheetIndex != null)
             {
                 foreach (Worksheet w in Document.Worksheets)
+                {
                     if (w.Index == WorksheetIndex && w.Visible == XlSheetVisibility.xlSheetVisible)
                     {
                         ws = w;
                         break;
                     }
-                if (ws == null) throw new ArgumentOutOfRangeException($"Не удалось конвертировать файл {Path}: лист c индексом {WorksheetIndex} не найден или скрыт");
+                }
+
+                if (ws == null)
+                {
+                    throw new ArgumentOutOfRangeException($"Не удалось конвертировать файл {Path}: лист c индексом {WorksheetIndex} не найден или скрыт");
+                }
             }
             if (!string.IsNullOrEmpty(WorksheetName))
             {
                 if (ws == null)
                 {
                     foreach (Worksheet w in Document.Worksheets)
+                    {
                         if (w.Name == WorksheetName && w.Visible == XlSheetVisibility.xlSheetVisible)
                         {
                             ws = w;
                             break;
                         }
-                    if (ws == null) throw new ArgumentOutOfRangeException($"Не удалось конвертировать файл {Path}: лист c именем {WorksheetName} не найден или скрыт");
+                    }
+
+                    if (ws == null)
+                    {
+                        throw new ArgumentOutOfRangeException($"Не удалось конвертировать файл {Path}: лист c именем {WorksheetName} не найден или скрыт");
+                    }
                 }
-                else if (ws.Name != WorksheetName) 
+                else if (ws.Name != WorksheetName)
+                {
                     throw new ArgumentOutOfRangeException($"Не удалось конвертировать файл {Path}: лист {WorksheetName} не соответсвует индексу {WorksheetIndex}");
+                }
             }
             try
             {
                 if (System.IO.Path.GetDirectoryName(path) is string dir && !Directory.Exists(dir))
+                {
                     Directory.CreateDirectory(dir);
+                }
+
                 HidePublishing hp = new HidePublishing();
                 hp.Start();
-                if (ws == null) Document.ExportAsFixedFormat(XlFixedFormatType.xlTypePDF, path);
-                else ws.ExportAsFixedFormat(XlFixedFormatType.xlTypePDF, path);
+                if (ws == null)
+                {
+                    Document.ExportAsFixedFormat(XlFixedFormatType.xlTypePDF, path);
+                }
+                else
+                {
+                    ws.ExportAsFixedFormat(XlFixedFormatType.xlTypePDF, path);
+                }
+
                 hp.Stop();
             }
             catch (Exception e)
@@ -92,14 +111,16 @@ namespace MSOfficeManager.API
         /// Get all Tables by templates
         /// - Получить таблицы по заданному шаблону
         /// </summary>
-        /// <param name="tables"></param>
-        /// <returns></returns>
         [HandleProcessCorruptedStateExceptions]
         public object[][] GetTable(IEnumerable<TemplateTable> tables)
         {
             try
             {
-                if (tables == null) return null;
+                if (tables == null)
+                {
+                    return null;
+                }
+
                 List<object[]> rts = new List<object[]>();
                 for (int t = 1; t <= Document.Sheets.Count; t++)
                 {
@@ -118,6 +139,7 @@ namespace MSOfficeManager.API
                             catch (Exception) { }
                         }
                         foreach (TemplateTable tt in tables)
+                        {
                             if (tt.StartRow + 1 <= rc && tt.IsEqual(header))
                             {
                                 List<object> rt = new List<object>();
@@ -134,11 +156,16 @@ namespace MSOfficeManager.API
                                     }
                                     object item = tt.ToItem(row);
                                     if (item != null)
+                                    {
                                         rt.Add(item);
+                                    }
                                 }
                                 if (rt.Count > 0)
+                                {
                                     rts.Add(rt.ToArray());
+                                }
                             }
+                        }
                     }
                 }
                 return rts.Count > 0 ? rts.ToArray() : null;
@@ -154,22 +181,26 @@ namespace MSOfficeManager.API
         /// Add Sheet with table
         /// - Добавить лист с таблицей
         /// </summary>
-        /// <param name="name"></param>
-        /// <param name="columnsSize"></param>
-        /// <param name="header"></param>
-        /// <param name="content"></param>
         [HandleProcessCorruptedStateExceptions]
         public void AddTebleSheet(string name, int[] columnsSize, string[] header, string[,] content)
         {
             try
             {
                 if (columnsSize == null || header == null || content == null || columnsSize.Length != header.Length || columnsSize.Length != content.GetLength(1))
+                {
                     throw new Exception("Входные параметры имели не верный формат");
-                if (columnsSize.Length == 0) return;
+                }
+
+                if (columnsSize.Length == 0)
+                {
+                    return;
+                }
 
                 dynamic sheet = Document.Worksheets.Add();
                 if (!string.IsNullOrEmpty(name))
+                {
                     sheet.Name = name;
+                }
 
                 for (int c = 0; c < columnsSize.Length; c++)
                 {
@@ -186,6 +217,7 @@ namespace MSOfficeManager.API
                     sheet.Cells[1, c + 1].Font.Bold = true;
                 }
                 for (int r = 0; r < content.GetLength(0); r++)
+                {
                     for (int c = 0; c < content.GetLength(1); c++)
                     {
                         sheet.Cells[r + 2, c + 1].NumberFormat = "@";
@@ -196,6 +228,8 @@ namespace MSOfficeManager.API
                         sheet.Cells[r + 2, c + 1].Borders[XlBordersIndex.xlEdgeBottom].LineStyle = XlLineStyle.xlContinuous;
                         sheet.Cells[r + 2, c + 1].WrapText = true;
                     }
+                }
+
                 sheet.Rows[1].AutoFit();
             }
             catch (Exception e)

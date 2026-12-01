@@ -20,7 +20,6 @@ namespace MSOfficeManager.OpenXml
         /// <summary>
         /// Создать пустой документ
         /// </summary>
-        /// <param name="path"></param>
         public static void CreateDoc(string path)
         {
             WordprocessingDocument doc = WordprocessingDocument.Create(path, WordprocessingDocumentType.Document);
@@ -33,10 +32,6 @@ namespace MSOfficeManager.OpenXml
         /// <summary>
         /// Добавить параграф с таблицей
         /// </summary>
-        /// <param name="path"></param>
-        /// <param name="columnsSize"></param>
-        /// <param name="header"></param>
-        /// <param name="content"></param>
         public static void AddTable(string path, double[] columnsSize, string[] header, string[,] content)
         {
             WordprocessingDocument doc = OpenOrCreateDoc(path);
@@ -46,10 +41,6 @@ namespace MSOfficeManager.OpenXml
         /// <summary>
         /// Добавить параграф с таблицей
         /// </summary>
-        /// <param name="path"></param>
-        /// <param name="columnsSize"></param>
-        /// <param name="header"></param>
-        /// <param name="content"></param>
         public static void AddTable(Stream stream, double[] columnsSize, string[] header, string[,] content)
         {
             WordprocessingDocument doc = OpenOrCreateDoc(stream);
@@ -59,12 +50,13 @@ namespace MSOfficeManager.OpenXml
         /// <summary>
         /// Получить таблицы по заданному шаблону
         /// </summary>
-        /// <param name="path"></param>
-        /// <param name="tables"></param>
-        /// <returns></returns>
         public static object[][] GetTable(string path, IEnumerable<TemplateTable> tables)
         {
-            if (Path.GetExtension(path).ToLower() != ".docx" && Path.GetExtension(path).ToLower() != ".docm") throw new Exception("Поддерживается только форматы .docx .docm");
+            if (Path.GetExtension(path).ToLower() != ".docx" && Path.GetExtension(path).ToLower() != ".docm")
+            {
+                throw new Exception("Поддерживается только форматы .docx .docm");
+            }
+
             FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             object[][] ret;
             try
@@ -83,9 +75,6 @@ namespace MSOfficeManager.OpenXml
         /// <summary>
         /// Получить таблицы по заданному шаблону
         /// </summary>
-        /// <param name="stream"></param>
-        /// <param name="tables"></param>
-        /// <returns></returns>
         public static object[][] GetTable(Stream stream, IEnumerable<TemplateTable> tables)
         {
             WordprocessingDocument doc = WordprocessingDocument.Open(stream, false);
@@ -95,12 +84,13 @@ namespace MSOfficeManager.OpenXml
         /// <summary>
         /// Получить значения Shapes по имени
         /// </summary>
-        /// <param name="path"></param>
-        /// <param name="identifyByName"></param>
-        /// <returns></returns>
         public static string[][] GetTextShapeValue(string path, IEnumerable<Func<string, bool>> identifyByName)
         {
-            if (Path.GetExtension(path).ToLower() != ".docx" && Path.GetExtension(path).ToLower() != ".docm") throw new Exception("Поддерживается только форматы .docx .docm");
+            if (Path.GetExtension(path).ToLower() != ".docx" && Path.GetExtension(path).ToLower() != ".docm")
+            {
+                throw new Exception("Поддерживается только форматы .docx .docm");
+            }
+
             FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             string[][] ret;
             try
@@ -119,9 +109,6 @@ namespace MSOfficeManager.OpenXml
         /// <summary>
         /// Получить значения Shapes по имени
         /// </summary>
-        /// <param name="stream"></param>
-        /// <param name="identifyByName"></param>
-        /// <returns></returns>
         public static string[][] GetTextShapeValue(Stream stream, IEnumerable<Func<string, bool>> identifyByName)
         {
             WordprocessingDocument doc = WordprocessingDocument.Open(stream, false);
@@ -131,11 +118,15 @@ namespace MSOfficeManager.OpenXml
         /// <summary>
         /// Заполнить все таблицы с указанной размерностью
         /// </summary>
-        /// <param name="path"></param>
-        /// <param name="table"></param>
         public static void FillTable(string path, string[,] table)
         {
-            if (Path.GetExtension(path).ToLower() != ".docx" && Path.GetExtension(path).ToLower() != ".docm") throw new Exception("Поддерживается только форматы .docx .docm");
+            if (Path.GetExtension(path) is not string ext ||
+                (!string.Equals(ext, ".docx", StringComparison.OrdinalIgnoreCase) &&
+                 !string.Equals(ext, ".docm", StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new Exception("Only .docx and .docm formats are supported");
+            }
+
             WordprocessingDocument doc = WordprocessingDocument.Open(path, true);
             FillTable(doc, table);
         }
@@ -143,8 +134,6 @@ namespace MSOfficeManager.OpenXml
         /// <summary>
         /// Заполнить все таблицы с указанной размерностью
         /// </summary>
-        /// <param name="stream"></param>
-        /// <param name="table"></param>
         public static void FillTable(Stream stream, string[,] table)
         {
             WordprocessingDocument doc = WordprocessingDocument.Open(stream, true);
@@ -154,11 +143,15 @@ namespace MSOfficeManager.OpenXml
         /// <summary>
         /// Заполнение по шаблону
         /// </summary>
-        /// <param name="path"></param>
-        /// <param name="template"></param>
         public static void FillByTemplate(string path, TemplateData template)
         {
-            if (Path.GetExtension(path).ToLower() != ".docx" && Path.GetExtension(path).ToLower() != ".docm") throw new Exception("Поддерживается только форматы .docx .docm");
+            if (Path.GetExtension(path) is not string ext ||
+                (!string.Equals(ext, ".docx", StringComparison.OrdinalIgnoreCase) &&
+                 !string.Equals(ext, ".docm", StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new Exception("Only .docx and .docm formats are supported");
+            }
+
             WordprocessingDocument doc = WordprocessingDocument.Open(path, true);
             FillByTemplate(doc, template);
         }
@@ -166,8 +159,6 @@ namespace MSOfficeManager.OpenXml
         /// <summary>
         /// Заполнение по шаблону
         /// </summary>
-        /// <param name="stream"></param>
-        /// <param name="template"></param>
         public static void FillByTemplate(Stream stream, TemplateData template)
         {
             WordprocessingDocument doc = WordprocessingDocument.Open(stream, true);
@@ -177,8 +168,14 @@ namespace MSOfficeManager.OpenXml
         private static void AddTable(WordprocessingDocument doc, double[] columnsSize, string[] header, string[,] content)
         {
             if (columnsSize == null || header == null || content == null || columnsSize.Length != header.Length || columnsSize.Length != content.GetLength(1))
-                throw new Exception("Входные параметры имели не верный формат");
-            if (columnsSize.Length == 0) return;
+            {
+                throw new Exception("Input parameters format not supported");
+            }
+
+            if (columnsSize.Length == 0)
+            {
+                return;
+            }
 
             Table table = new Table();
             TableProperties prop = new TableProperties(
@@ -261,6 +258,7 @@ namespace MSOfficeManager.OpenXml
                             string[] header = rows[0].Elements<TableCell>().Select(x => x.InnerText?.Trim(GetControls())).ToArray();
                             int cc = header.Length;
                             foreach (TemplateTable tt in tables)
+                            {
                                 if (tt.StartRow < rows.Length && tt.IsEqual(header))
                                 {
                                     List<object> rt = new List<object>();
@@ -269,11 +267,16 @@ namespace MSOfficeManager.OpenXml
                                         string[] row = rows[r].Elements<TableCell>().Select(x => x.InnerText?.Trim(GetControls())).ToArray();
                                         object item = tt.ToItem(row);
                                         if (item != null)
+                                        {
                                             rt.Add(item);
+                                        }
                                     }
                                     if (rt.Count > 0)
+                                    {
                                         rts.Add(rt.ToArray());
+                                    }
                                 }
+                            }
                         }
                     }
                 }
@@ -301,9 +304,15 @@ namespace MSOfficeManager.OpenXml
                     {
                         IEnumerable<string> v = GetTextShapeValue(body.Descendants<WordprocessingShape>(), identify);
                         foreach (HeaderPart headerPart in doc.MainDocumentPart.HeaderParts)
+                        {
                             v = v.Concat(GetTextShapeValue(headerPart.Header.Descendants<WordprocessingShape>(), identify));
+                        }
+
                         foreach (FooterPart footerPart in doc.MainDocumentPart.FooterParts)
+                        {
                             v = v.Concat(GetTextShapeValue(footerPart.Footer.Descendants<WordprocessingShape>(), identify));
+                        }
+
                         ret[i] = v.ToArray();
                         i++;
                     }
@@ -321,10 +330,19 @@ namespace MSOfficeManager.OpenXml
         private static IEnumerable<string> GetTextShapeValue(IEnumerable<WordprocessingShape> shapes, Func<string, bool> identifyByName)
         {
             List<string> ret = new List<string>();
-            if (identifyByName == null || shapes == null || !shapes.Any()) return ret;
+            if (identifyByName == null || shapes == null || !shapes.Any())
+            {
+                return ret;
+            }
+
             foreach (WordprocessingShape shape in shapes)
+            {
                 if (shape != null && !String.IsNullOrEmpty(shape.InnerText) && identifyByName(GetShapeName(shape)))
+                {
                     ret.Add(shape.InnerText);
+                }
+            }
+
             return ret;
         }
 
@@ -342,13 +360,19 @@ namespace MSOfficeManager.OpenXml
                         {
                             int cc = rows.Select(x => x.Elements<TableCell>().Count()).Max();
                             if (cc > 0 && cc == table.GetLongLength(1))
+                            {
                                 for (int r = 0; r < rows.Length; r++)
                                 {
                                     TableCell[] cells = rows[r].Elements<TableCell>().ToArray();
                                     for (int c = 0; c < cells.Length; c++)
+                                    {
                                         if (!String.IsNullOrEmpty(table[r, c]))
+                                        {
                                             ReplaceParagraph(cells[c], table[r, c]);
+                                        }
+                                    }
                                 }
+                            }
                         }
                     }
                 }
@@ -372,9 +396,14 @@ namespace MSOfficeManager.OpenXml
                     FillTable(body.Descendants<Table>(), template.Tables);
                     FillShape(body.Descendants<WordprocessingShape>(), template.TextShapes);
                     foreach (HeaderPart headerPart in doc.MainDocumentPart.HeaderParts)
+                    {
                         FillShape(headerPart.Header.Descendants<WordprocessingShape>(), template.HeaderTextShape);
+                    }
+
                     foreach (FooterPart footerPart in doc.MainDocumentPart.FooterParts)
+                    {
                         FillShape(footerPart.Footer.Descendants<WordprocessingShape>(), template.FooterTextShapes);
+                    }
 
                     doc.Save();
                 }
@@ -389,10 +418,17 @@ namespace MSOfficeManager.OpenXml
 
         private static void FillShape(IEnumerable<WordprocessingShape> shapes, IEnumerable<TemplateTextShape> templateTextShapes)
         {
-            if (templateTextShapes == null || shapes == null || !shapes.Any() || !templateTextShapes.Any()) return;
+            if (templateTextShapes == null || shapes == null || !shapes.Any() || !templateTextShapes.Any())
+            {
+                return;
+            }
+
             foreach (WordprocessingShape shape in shapes)
+            {
                 if (shape != null)
+                {
                     foreach (TemplateTextShape ts in templateTextShapes)
+                    {
                         if ((ts.IdentifyByContent != null && ts.IdentifyByContent(shape.InnerText)) || (ts.IdentifyByName != null && ts.IdentifyByName(GetShapeName(shape))))
                         {
                             TextBoxInfo2 tb = shape.Elements<TextBoxInfo2>().Count() > 0 ? shape.Elements<TextBoxInfo2>().First() : null;
@@ -409,11 +445,18 @@ namespace MSOfficeManager.OpenXml
                             }
                             ReplaceParagraph(tbc, ts.GetValue());
                         }
+                    }
+                }
+            }
         }
 
         private static void FillTable(IEnumerable<Table> docTables, IEnumerable<TemplateTable> tables)
         {
-            if (docTables == null || tables == null || !docTables.Any() || !tables.Any()) return;
+            if (docTables == null || tables == null || !docTables.Any() || !tables.Any())
+            {
+                return;
+            }
+
             foreach (Table table in docTables)
             {
                 int rc = table.Elements<TableRow>().Count();
@@ -422,9 +465,11 @@ namespace MSOfficeManager.OpenXml
                     string[] header = table.Elements<TableRow>().First().Elements<TableCell>().Select(x => x.InnerText?.Trim(GetControls())).ToArray();
                     int cc = header.Length;
                     foreach (TemplateTable tt in tables)
+                    {
                         if (tt.IsEqual(header) && tt.GetCells() is Templates.Cell[][] cells)
                         {
                             for (int r = 0; r < cells.Length; r++)
+                            {
                                 if (cells[r] != null)
                                 {
                                     TableRow nr = table.Elements<TableRow>().Last().Clone() as TableRow;
@@ -437,20 +482,30 @@ namespace MSOfficeManager.OpenXml
                                         {
                                             int c = cell.Column;
                                             int mc = cell.LastMergeColumn;
-                                            if (mc > cc - 1) mc = cc - 1;
+                                            if (mc > cc - 1)
+                                            {
+                                                mc = cc - 1;
+                                            }
+
                                             if (mc > c)
                                             {
                                                 tc[c].Append(new TableCellProperties(new HorizontalMerge() { Val = MergedCellValues.Restart }));
                                                 for (int p = c + 1; p <= mc; p++)
+                                                {
                                                     tc[p].Append(new TableCellProperties(new HorizontalMerge() { Val = MergedCellValues.Continue }));
+                                                }
                                             }
                                             ReplaceParagraph(tc[c], cell.Value);
                                         }
                                     }
                                     if (r < cells.Length - 1)
+                                    {
                                         table.AppendChild(nr);
+                                    }
                                 }
+                            }
                         }
+                    }
                 }
             }
         }
@@ -458,7 +513,11 @@ namespace MSOfficeManager.OpenXml
         private static void ReplaceParagraph(OpenXmlCompositeElement element, string value)
         {
             string[] vs = value?.Split('\n');
-            if (vs == null) vs = new string[1];
+            if (vs == null)
+            {
+                vs = new string[1];
+            }
+
             Paragraph sp = element.Elements<Paragraph>().Count() > 0 ? element.Elements<Paragraph>().First() : new Paragraph();
             element.RemoveAllChildren<Paragraph>();
             for (int i = 0; i < vs.Length; i++)
@@ -483,7 +542,11 @@ namespace MSOfficeManager.OpenXml
         {
             if (File.Exists(path))
             {
-                if (Path.GetExtension(path).ToLower() != ".docx") throw new Exception("Поддерживается только формат .docx");
+                if (Path.GetExtension(path) is not string ext || !string.Equals(ext, ".docx", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new Exception("Only .docx format are supported");
+                }
+
                 return WordprocessingDocument.Open(path, true);
             }
             else
@@ -498,7 +561,9 @@ namespace MSOfficeManager.OpenXml
         private static WordprocessingDocument OpenOrCreateDoc(Stream stream)
         {
             if (stream.Length > 0)
+            {
                 return WordprocessingDocument.Open(stream, true);
+            }
             else
             {
                 WordprocessingDocument doc = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document);
@@ -532,9 +597,14 @@ namespace MSOfficeManager.OpenXml
             ShapeStyle ss = new ShapeStyle();
             TextBodyProperties tbp = new TextBodyProperties();
             for (int i = 0; i < shapeProperties.Length; i++)
+            {
                 sp.AppendChild(shapeProperties[i].Clone() as OpenXmlElement);
+            }
+
             for (int i = 0; i < shapeStyle.Length; i++)
+            {
                 ss.AppendChild(shapeStyle[i].Clone() as OpenXmlElement);
+            }
             //for (int i = 0; i < textBodyProperties.Length; i++)
             //    tbp.AppendChild(textBodyProperties[i].Clone() as OpenXmlElement);
             wps.AppendChild(sp);

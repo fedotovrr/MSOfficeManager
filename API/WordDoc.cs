@@ -1,13 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.ExceptionServices;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using System.Xml.XPath;
-using DocumentFormat.OpenXml.VariantTypes;
 using Microsoft.Office.Interop.Word;
 using MSOfficeManager.Templates;
 using static MSOfficeManager.Templates.Static;
@@ -30,10 +26,6 @@ namespace MSOfficeManager.API
         /// Word document
         /// - Документ
         /// </summary>
-        /// <param name="path"></param>
-        /// <param name="app"></param>
-        /// <param name="doc"></param>
-        /// <param name="isReadOnly"></param>
         internal WordDoc(string path, WordApp app, Document doc, bool isReadOnly) : base(path, app, doc, isReadOnly)
         {
 
@@ -51,7 +43,10 @@ namespace MSOfficeManager.API
             try
             {
                 if (System.IO.Path.GetDirectoryName(path) is string dir && !Directory.Exists(dir))
+                {
                     Directory.CreateDirectory(dir);
+                }
+
                 HidePublishing hp = new HidePublishing();
                 hp.Start();
                 Document.ExportAsFixedFormat(path, WdExportFormat.wdExportFormatPDF, false);
@@ -69,14 +64,16 @@ namespace MSOfficeManager.API
         /// Get all Tables by templates
         /// - Получить таблицы по заданному шаблону
         /// </summary>
-        /// <param name="tables"></param>
-        /// <returns></returns>
         [HandleProcessCorruptedStateExceptions]
         public object[][] GetTable(IEnumerable<TemplateTable> tables)
         {
             try
             {
-                if (tables == null) return null;
+                if (tables == null)
+                {
+                    return null;
+                }
+
                 List<object[]> rts = new List<object[]>();
                 for (int t = 1; t <= Document.Tables.Count; t++)
                 {
@@ -95,6 +92,7 @@ namespace MSOfficeManager.API
                             catch (Exception) { }
                         }
                         foreach (TemplateTable tt in tables)
+                        {
                             if (tt.StartRow + 1 <= rc && tt.IsEqual(header))
                             {
                                 List<object> rt = new List<object>();
@@ -111,11 +109,16 @@ namespace MSOfficeManager.API
                                     }
                                     object item = tt.ToItem(row);
                                     if (item != null)
+                                    {
                                         rt.Add(item);
+                                    }
                                 }
                                 if (rt.Count > 0)
+                                {
                                     rts.Add(rt.ToArray());
+                                }
                             }
+                        }
                     }
                 }
                 return rts.Count > 0 ? rts.ToArray() : null;
@@ -131,24 +134,30 @@ namespace MSOfficeManager.API
         /// <summary>
         /// Получить значения Shapes по по имени
         /// </summary>
-        /// <param name="identifyByName"></param>
-        /// <returns></returns>
         [HandleProcessCorruptedStateExceptions]
         public string[][] GetTextShapeValue(IEnumerable<Func<string, bool>> identifyByName)
         {
             try
             {
-                if (identifyByName == null || Doc == null) return null;
+                if (identifyByName == null || Doc == null)
+                {
+                    return null;
+                }
 
                 string[][] ret = GetTextShapeValue(identifyByName, Document.Shapes);
                 for (int i = 1; i <= Document.Sections.Count; i++)
                 {
                     string[][] v = GetTextShapeValue(identifyByName, Document.Sections[i].Headers[WdHeaderFooterIndex.wdHeaderFooterPrimary].Shapes);
                     for (int j = 0; j < ret.Length; j++)
+                    {
                         ret[j] = ret[j].Concat(v[j]).ToArray();
+                    }
+
                     v = GetTextShapeValue(identifyByName, Document.Sections[i].Footers[WdHeaderFooterIndex.wdHeaderFooterPrimary].Shapes);
                     for (int j = 0; j < ret.Length; j++)
+                    {
                         ret[j] = ret[j].Concat(v[j]).ToArray();
+                    }
                 }
                 return ret.Select(x => x.ToArray()).ToArray();
             }
@@ -161,10 +170,14 @@ namespace MSOfficeManager.API
 
         private string[][] GetTextShapeValue(IEnumerable<Func<string, bool>> identifyByName, Shapes shapes)
         {
-            if (identifyByName == null || shapes == null || !identifyByName.Any()) return new string[0][];
+            if (identifyByName == null || shapes == null || !identifyByName.Any())
+            {
+                return new string[0][];
+            }
 
             List<string>[] ret = identifyByName.Select(x => new List<string>()).ToArray();
             foreach (Shape shape in shapes)
+            {
                 if (shape != null && shape.TextFrame != null && shape.TextFrame.HasText == -1)
                 {
                     string valueContent = shape.TextFrame.TextRange.Text?.Trim(GetControls());
@@ -173,10 +186,15 @@ namespace MSOfficeManager.API
                     foreach (Func<string, bool> f in identifyByName)
                     {
                         if (f(valueName))
+                        {
                             ret[i].Add(valueContent);
+                        }
+
                         i++;
                     }
                 }
+            }
+
             return ret.Select(x => x.ToArray()).ToArray();
         }
 
@@ -185,7 +203,6 @@ namespace MSOfficeManager.API
         /// Fill all Table with equal size
         /// - Заполнить все таблицы с указанной размерностью
         /// </summary>
-        /// <param name="table"></param>
         [HandleProcessCorruptedStateExceptions]
         public void FillTable(string[,] table)
         {
@@ -199,8 +216,11 @@ namespace MSOfficeManager.API
                     {
                         int cc = dtable.Columns.Count;
                         if (cc > 0 && cc == table.GetLongLength(1))
+                        {
                             for (int r = 1; r <= rc; r++)
+                            {
                                 for (int c = 1; c <= cc; c++)
+                                {
                                     if (!String.IsNullOrEmpty(table[r - 1, c - 1]))
                                     {
                                         try
@@ -209,6 +229,9 @@ namespace MSOfficeManager.API
                                         }
                                         catch (Exception) { }
                                     }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -224,13 +247,16 @@ namespace MSOfficeManager.API
         /// Fill By Template
         /// - Заполнение по шаблону
         /// </summary>
-        /// <param name="template"></param>
         [HandleProcessCorruptedStateExceptions]
         public void FillByTemplate(TemplateData template)
         {
             try
             {
-                if (template == null || Doc == null) return;
+                if (template == null || Doc == null)
+                {
+                    return;
+                }
+
                 FillTable(template.Tables);
                 FillShape(template.FooterTextShapes, Document.Shapes);
                 for (int i = 1; i <= Document.Sections.Count; i++)
@@ -248,21 +274,35 @@ namespace MSOfficeManager.API
 
         private void FillShape(IEnumerable<TemplateTextShape> templateTextShapes, Shapes shapes)
         {
-            if (templateTextShapes == null || shapes == null || !templateTextShapes.Any()) return;
+            if (templateTextShapes == null || shapes == null || !templateTextShapes.Any())
+            {
+                return;
+            }
+
             for (int t = 1; t <= shapes.Count; t++)
+            {
                 if (shapes[t] != null && shapes[t].TextFrame != null && shapes[t].TextFrame.HasText == -1)
                 {
                     string valueContent = shapes[t].TextFrame.TextRange.Text?.Trim(GetControls());
                     string valueName = shapes[t].Name;
                     foreach (TemplateTextShape ts in templateTextShapes)
+                    {
                         if ((ts.IdentifyByContent != null && ts.IdentifyByContent(valueContent)) || (ts.IdentifyByName != null && ts.IdentifyByName(valueName)))
+                        {
                             shapes[t].TextFrame.TextRange.Text = ts.GetValue();
+                        }
+                    }
                 }
+            }
         }
 
         private void FillTable(IEnumerable<TemplateTable> tables)
         {
-            if (tables == null || !tables.Any()) return;
+            if (tables == null || !tables.Any())
+            {
+                return;
+            }
+
             for (int t = 1; t <= Document.Tables.Count; t++)
             {
                 Table table = Document.Tables[t];
@@ -280,13 +320,19 @@ namespace MSOfficeManager.API
                         catch (Exception) { }
                     }
                     foreach (TemplateTable tt in tables)
+                    {
                         if (tt.IsEqual(header) && tt.GetCells() is Templates.Cell[][] cells)
                         {
                             int ri = rc;
                             for (int r = 0; r < cells.Length; r++)
+                            {
                                 if (cells[r] != null)
                                 {
-                                    if (r < cells.Length - 1) table.Rows.Add();
+                                    if (r < cells.Length - 1)
+                                    {
+                                        table.Rows.Add();
+                                    }
+
                                     FormatRow(cells[r], true);
                                     for (int i = 0; i < cells[r].Length; i++)
                                     {
@@ -295,7 +341,11 @@ namespace MSOfficeManager.API
                                         {
                                             int c = cell.Column + 1;
                                             int mc = cell.LastMergeColumn + 1;
-                                            if (mc > cc) mc = cc;
+                                            if (mc > cc)
+                                            {
+                                                mc = cc;
+                                            }
+
                                             if (mc > c)
                                             {
                                                 for (int j = c + 1; j <= mc; j++)
@@ -321,7 +371,9 @@ namespace MSOfficeManager.API
                                     }
                                     ri++;
                                 }
+                            }
                         }
+                    }
                 }
             }
         }
@@ -331,17 +383,20 @@ namespace MSOfficeManager.API
         /// Add Paragraph with Table
         /// - Добавить параграф с таблицей
         /// </summary>
-        /// <param name="columnsSize"></param>
-        /// <param name="header"></param>
-        /// <param name="content"></param>
         [HandleProcessCorruptedStateExceptions]
         public void AddTable(int[] columnsSize, string[] header, string[,] content)
         {
             try
             {
                 if (columnsSize == null || header == null || content == null || columnsSize.Length != header.Length || columnsSize.Length != content.GetLength(1))
+                {
                     throw new Exception("Входные параметры имели не верный формат");
-                if (columnsSize.Length == 0) return;
+                }
+
+                if (columnsSize.Length == 0)
+                {
+                    return;
+                }
 
                 object missing = System.Reflection.Missing.Value;
                 Table table = Document.Tables.Add(Document.Range(0, 0), content.GetLength(0) + 1, content.GetLength(1), ref missing, ref missing);
@@ -360,11 +415,13 @@ namespace MSOfficeManager.API
                     table.Cell(1, c + 1).Range.Text = header[c];
                 }
                 for (int r = 0; r < content.GetLength(0); r++)
+                {
                     for (int c = 0; c < content.GetLength(1); c++)
                     {
                         table.Cell(r + 2, c + 1).Range.ParagraphFormat.Alignment = WdParagraphAlignment.wdAlignParagraphLeft;
                         table.Cell(r + 2, c + 1).Range.Text = content[r, c];
                     }
+                }
             }
             catch (Exception e)
             {
@@ -377,7 +434,6 @@ namespace MSOfficeManager.API
         /// <summary>
         /// Получить структуру документа
         /// </summary>
-        /// <returns></returns>
         public List<Heading> GetHeadings()
         {
             return GetHeadings(0);
@@ -387,8 +443,6 @@ namespace MSOfficeManager.API
         /// Get Headings
         /// - Получить структуру документа
         /// </summary>
-        /// <param name="PagesCount"></param>
-        /// <returns></returns>
         public List<Heading> GetHeadings(int PagesCount)
         {
             try
@@ -397,7 +451,10 @@ namespace MSOfficeManager.API
                 if (PagesCount > 0 && h != null && h.Count > 0)
                 {
                     for (int i = 0; i < h.Count - 1; i++)
+                    {
                         h[i].PageOrPages = h[i + 1].PageOrPages - h[i].PageOrPages;
+                    }
+
                     h[h.Count - 1].PageOrPages = 0;
                     h[h.Count - 1].PageOrPages = PagesCount - h.Sum(x => x.PageOrPages);
                 }
@@ -423,10 +480,14 @@ namespace MSOfficeManager.API
                     string header = p.Range.Text?.Trim(GetControls());
                     string sList = p.Range.ListFormat.ListString;
                     if (!string.IsNullOrEmpty(header))
+                    {
                         h.Add(new Tuple<string, int, int>(sList + " " + header, (int)p.Range.Information[WdInformation.wdActiveEndAdjustedPageNumber], i));
+                    }
                 }
                 else if (i == 1)
+                {
                     h.Add(new Tuple<string, int, int>(null, (int)p.Range.Information[WdInformation.wdActiveEndAdjustedPageNumber], i));
+                }
             });
             return h.OrderBy(x => x.Item3).Select(x => new Heading(x.Item1, x.Item2)).ToList();
         }
@@ -434,7 +495,9 @@ namespace MSOfficeManager.API
         private List<Heading> GetHeadingByTableOfContents()
         {
             if (Document.Paragraphs.Count == 0)
+            {
                 return new List<Heading>();
+            }
 
             //добавляем раздел для содержания
             Paragraph parContent = null;
@@ -483,8 +546,15 @@ namespace MSOfficeManager.API
                             if (str[0].Contains("\t") && str[0].Split('\t') is string[] ar && ar.Length > 1)
                             {
                                 str[0] = ar[0];
-                                if (1 < ar.Length) str[1] = ar[1];
-                                if (2 < ar.Length) str[2] = ar[2];
+                                if (1 < ar.Length)
+                                {
+                                    str[1] = ar[1];
+                                }
+
+                                if (2 < ar.Length)
+                                {
+                                    str[2] = ar[2];
+                                }
                             }
                             break;
                         case 2:
@@ -514,12 +584,16 @@ namespace MSOfficeManager.API
                 if (Content[i][2] == null || Content[i][2] == "")
                 {
                     if (!string.IsNullOrEmpty(Content[i][0]) && (Content[i][0][0] != '(' || Content[i][0][Content[i][0].Length - 1] != ')') && int.TryParse(Content[i][1], out int v))
+                    {
                         h.Add(new Heading(Content[i][0], v));
+                    }
                 }
                 else
                 {
                     if (int.TryParse(Content[i][2], out int v))
+                    {
                         h.Add(new Heading(Content[i][0] + " " + Content[i][1], v));
+                    }
                 }
             }
             return h;
@@ -530,7 +604,6 @@ namespace MSOfficeManager.API
         /// Convert Shapes to PDF
         /// - Конвертировать Shapes документа в PDF
         /// </summary>
-        /// <returns></returns>
         [HandleProcessCorruptedStateExceptions]
         public List<PDFShape> ShapesToPDF()
         {
@@ -539,7 +612,10 @@ namespace MSOfficeManager.API
                 List<PDFShape> r = new List<PDFShape> ();
                 string tempPath = System.IO.Path.GetTempFileName();
                 foreach (Shape s in Document.Shapes)
+                {
                     s.Visible = Microsoft.Office.Core.MsoTriState.msoFalse;
+                }
+
                 foreach (Shape s in Document.Shapes)
                 {
                     s.Left = 0.1f;

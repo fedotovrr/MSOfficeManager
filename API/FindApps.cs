@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 
@@ -45,8 +44,13 @@ namespace MSOfficeManager.API
         {
             IList ret = Activator.CreateInstance(typeof(List<>).MakeGenericType(type)) as IList;
             foreach (RunningObject running in GetRunningObjects())
+            {
                 if (running.o?.GetType() == type)
+                {
                     ret.Add(running.o);
+                }
+            }
+
             return ret;
         }
     }

@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Threading;
 
 namespace MSOfficeManager.API
 {
@@ -31,10 +30,6 @@ namespace MSOfficeManager.API
         /// Document
         /// - Документ
         /// </summary>
-        /// <param name="path"></param>
-        /// <param name="app"></param>
-        /// <param name="doc"></param>
-        /// <param name="isReadOnly"></param>
         internal MSOfficeDocument(string path, object app, object doc, bool isReadOnly)
         {
             IsBlock = true;
@@ -50,7 +45,11 @@ namespace MSOfficeManager.API
         /// </summary>
         public void Close(bool save)
         {
-            if (!IsReadOnly && save) Save();
+            if (!IsReadOnly && save)
+            {
+                Save();
+            }
+
             IsBlock = false;
             Doc?.Close(false);
             //Marshal.FinalReleaseComObject(Doc);
@@ -76,7 +75,9 @@ namespace MSOfficeManager.API
         public void Save()
         {
             if (!IsReadOnly)
+            {
                 Doc?.Save();
+            }
         }
     }
 }

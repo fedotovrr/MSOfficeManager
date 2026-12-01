@@ -27,27 +27,44 @@ namespace MSOfficeManager.Templates
         /// Table header equivalence value - Значение эквивалентности заголовка таблицы
         /// </summary>
         /// <param name="header">заголовок таблицы</param>
-        /// <returns></returns>
         public bool IsEqual(string[] header)
         {
             if (header == null || Header == null)
+            {
                 return false;
+            }
+
             for (int j = 0; j < Header.Length; j++)
+            {
                 Header[j].ClearState();
+            }
+
             for (int i = 0; i < header.Length; i++)
+            {
                 for (int j = 0; j < Header.Length; j++)
+                {
                     if (Header[j].Identify != null && Header[j].Identify(header[i]))
                     {
                         Header[j].SetState(i);
                         break;
                     }
+                }
+
+            }
+
             for (int i = 0; i < Header.Length; i++)
+            {
                 if (Header[i].IsRequired && !Header[i].Found)
                 {
                     for (int j = 0; j < Header.Length; j++)
+                    {
                         Header[j].ClearState();
+                    }
+
                     return false;
                 }
+            }
+
             Found = true;
             return true;
         }
@@ -55,7 +72,6 @@ namespace MSOfficeManager.Templates
         /// <summary>
         /// Get table content - Получить контент таблицы
         /// </summary>
-        /// <returns></returns>
         public virtual Cell[][] GetCells()
         {
             return null;
@@ -64,8 +80,6 @@ namespace MSOfficeManager.Templates
         /// <summary>
         /// Row to object - Конвертирование строки в объект
         /// </summary>
-        /// <param name="row"></param>
-        /// <returns></returns>
         public virtual object ToItem(string[] row)
         {
             return row == null ? null : Header.Select(x => GetValueByHeader(row, x.Column)).ToArray();
@@ -74,9 +88,6 @@ namespace MSOfficeManager.Templates
         /// <summary>
         /// Get value by header index - Получить значение для столбца по индексу заголовка
         /// </summary>
-        /// <param name="row"></param>
-        /// <param name="headerIndex"></param>
-        /// <returns></returns>
         public string GetValueByHeader(string[] row, int headerIndex)
         {
             return Header != null && headerIndex < Header.Length && 
@@ -125,7 +136,10 @@ namespace MSOfficeManager.Templates
             {
                 int c = Column + ColumnSpan - 1;
                 if (c > Column)
+                {
                     return c;
+                }
+
                 return Column;
             }
         }
@@ -139,7 +153,6 @@ namespace MSOfficeManager.Templates
         /// <summary>
         /// Function identify - Функция идентификации
         /// </summary>
-        /// <returns></returns>
         public Func<string, bool> Identify { get; private set; }
 
         /// <summary>
@@ -171,7 +184,11 @@ namespace MSOfficeManager.Templates
 
         internal void SetState(int column)
         {
-            if (Found || column < 0) return;
+            if (Found || column < 0)
+            {
+                return;
+            }
+
             Found = true;
             Column = column;
         }
