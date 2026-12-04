@@ -68,7 +68,7 @@ namespace MSOfficeManager.Templates
         /// </summary>
         public static double GetDoubleInString(this string input, bool IsNegative)
         {
-            if (String.IsNullOrEmpty(input))
+            if (string.IsNullOrEmpty(input))
             {
                 return 0;
             }
@@ -82,7 +82,7 @@ namespace MSOfficeManager.Templates
             }
             for (int i = si; i < input.Length; i++)
             {
-                if (Char.IsDigit(input[i]))
+                if (char.IsDigit(input[i]))
                 {
                     ns += input[i];
                 }
@@ -93,13 +93,13 @@ namespace MSOfficeManager.Templates
             }
 
             double res = 0;
-            if (Double.TryParse(ns, out res))
+            if (double.TryParse(ns, out res))
             {
                 return res;
             }
 
             ns = ns.Replace(',', '.');
-            if (Double.TryParse(ns, out res))
+            if (double.TryParse(ns, out res))
             {
                 return res;
             }

@@ -90,8 +90,8 @@ namespace MSOfficeManager.Templates
         /// </summary>
         public string GetValueByHeader(string[] row, int headerIndex)
         {
-            return Header != null && headerIndex < Header.Length && 
-                Header[headerIndex].Found && Header[headerIndex].Column > -1 && Header[headerIndex].Column < row.Length ? 
+            return Header != null && headerIndex < Header.Length &&
+                Header[headerIndex].Found && Header[headerIndex].Column > -1 && Header[headerIndex].Column < row.Length ?
                 row[Header[headerIndex].Column] : null;
         }
     }

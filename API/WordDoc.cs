@@ -221,7 +221,7 @@ namespace MSOfficeManager.API
                             {
                                 for (int c = 1; c <= cc; c++)
                                 {
-                                    if (!String.IsNullOrEmpty(table[r - 1, c - 1]))
+                                    if (!string.IsNullOrEmpty(table[r - 1, c - 1]))
                                     {
                                         try
                                         {
@@ -514,7 +514,7 @@ namespace MSOfficeManager.API
 
             //добавляем содержание в документ
             try
-            {            
+            {
                 Document.TablesOfContents.Add(parContent.Range, Type.Missing, Type.Missing, Type.Missing, Type.Missing, Type.Missing, Type.Missing, Type.Missing, Type.Missing, Type.Missing, Type.Missing);
             }
             catch (Exception)
@@ -609,7 +609,7 @@ namespace MSOfficeManager.API
         {
             try
             {
-                List<PDFShape> r = new List<PDFShape> ();
+                List<PDFShape> r = new List<PDFShape>();
                 string tempPath = System.IO.Path.GetTempFileName();
                 foreach (Shape s in Document.Shapes)
                 {

@@ -20,7 +20,7 @@ namespace MSOfficeManager.OpenXml
 
         public SheetCells Cells { get; private set; }
 
-     
+
         internal ExcelSheet(SpreadsheetDocument spreadSheet, string name)
         {
             _spreadSheet = spreadSheet;
@@ -114,7 +114,7 @@ namespace MSOfficeManager.OpenXml
             columns.RemoveAllChildren();
             for (int c = 0; c < columnsSize.Length; c++)
             {
-                columns.Append(new Column() { Min = (UInt32)(c + 1), Max = (UInt32)(c + 1), Width = columnsSize[c] > 0 ? columnsSize[c] + 0.7109375 : columnsSize[c], CustomWidth = true });
+                columns.Append(new Column() { Min = (uint)(c + 1), Max = (uint)(c + 1), Width = columnsSize[c] > 0 ? columnsSize[c] + 0.7109375 : columnsSize[c], CustomWidth = true });
             }
         }
 
@@ -135,7 +135,7 @@ namespace MSOfficeManager.OpenXml
                         break;
                     }
                 }
-            }    
+            }
         }
 
         public void CreateRow(uint index, double rowSize)
@@ -338,7 +338,7 @@ namespace MSOfficeManager.OpenXml
             cb.Count++;
         }
 
-        public void SetPageSetup(int paperSize = 9, bool isHorizontal = false, int fitToWidth = 0, int fitToHeight = 0,  int scale = 100)
+        public void SetPageSetup(int paperSize = 9, bool isHorizontal = false, int fitToWidth = 0, int fitToHeight = 0, int scale = 100)
         {
             PageSetup pageSetup;
             if (_worksheet.Elements<PageSetup>()?.Count() > 0)

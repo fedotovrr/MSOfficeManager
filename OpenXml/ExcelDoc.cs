@@ -29,7 +29,7 @@ namespace MSOfficeManager.OpenXml
             }
         }
 
-        
+
         public ExcelDoc(string path, bool overwrite)
         {
             if (Path.GetExtension(path) is not string ext ||

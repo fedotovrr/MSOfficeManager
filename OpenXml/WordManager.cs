@@ -337,7 +337,7 @@ namespace MSOfficeManager.OpenXml
 
             foreach (WordprocessingShape shape in shapes)
             {
-                if (shape != null && !String.IsNullOrEmpty(shape.InnerText) && identifyByName(GetShapeName(shape)))
+                if (shape != null && !string.IsNullOrEmpty(shape.InnerText) && identifyByName(GetShapeName(shape)))
                 {
                     ret.Add(shape.InnerText);
                 }
@@ -366,7 +366,7 @@ namespace MSOfficeManager.OpenXml
                                     TableCell[] cells = rows[r].Elements<TableCell>().ToArray();
                                     for (int c = 0; c < cells.Length; c++)
                                     {
-                                        if (!String.IsNullOrEmpty(table[r, c]))
+                                        if (!string.IsNullOrEmpty(table[r, c]))
                                         {
                                             ReplaceParagraph(cells[c], table[r, c]);
                                         }
